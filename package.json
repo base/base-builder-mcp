@@ -2,12 +2,13 @@
   "name": "base-builder-mcp",
   "version": "1.0.0",
   "description": "",
-  "main": "index.ts",
+  "main": "build/index.js",
   "scripts": {
+    "build": "tsc",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node index.ts",
-    "setup:cursor": "npx tsc && node build/scripts/setup-cursor.js",
-    "setup:claude": "npx tsc && node build/scripts/setup-claude.js"
+    "start": "npm run build && node build/index.js",
+    "setup:cursor": "npm run build && node build/scripts/setup-cursor.js",
+    "setup:claude": "npm run build && node build/scripts/setup-claude.js"
   },
   "keywords": [],
   "author": "",
