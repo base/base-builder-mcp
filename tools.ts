@@ -7,17 +7,38 @@ export const getGuide = async ({
 }: z.infer<typeof getGuideParams>) => {
   console.log("Received request for guide:", guideLink);
   try {
-    // Remove the base URL prefix and ensure the path starts correctly
-    const guidePath = guideLink.replace("https://docs.base.org", "");
-    const githubRawUrl = `https://raw.githubusercontent.com/base/web/refs/heads/master/apps/base-docs/docs/pages${guidePath}.mdx`;
-    console.log("Fetching from URL:", githubRawUrl);
-
-    const response = await fetch(githubRawUrl);
-    if (!response.ok) {
-      throw new Error(`Failed to fetch guide: ${response.statusText}`);
+    // Normalize path by stripping base URL if provided
+    let guidePath = guideLink.replace(/^https?:\/\/docs\.base\.org/, "");
+    if (!guidePath.startsWith("/")) {
+      guidePath = `/${guidePath}`;
     }
-    const guide = await response.text();
-    console.log("Successfully fetched guide content");
+    // Strip trailing slash if any
+    guidePath = guidePath.replace(/\/$/, "");
+    // Strip existing .mdx or .md extension if passed
+    guidePath = guidePath.replace(/\.(mdx|md)$/, "");
+
+    const baseRawDocsUrl = "https://raw.githubusercontent.com/base/docs/master/docs";
+    const candidates = [
+      `${baseRawDocsUrl}${guidePath}.mdx`,
+      `${baseRawDocsUrl}${guidePath}.md`,
+      `${baseRawDocsUrl}${guidePath}/index.mdx`,
+      `${baseRawDocsUrl}${guidePath}/index.md`,
+    ];
+
+    let guide: string | null = null;
+    for (const url of candidates) {
+      console.log("Fetching from URL:", url);
+      const response = await fetch(url);
+      if (response.ok) {
+        guide = await response.text();
+        console.log("Successfully fetched guide content from:", url);
+        break;
+      }
+    }
+
+    if (!guide) {
+      throw new Error(`Failed to fetch guide for path: ${guidePath}`);
+    }
 
     let finalResult = guide;
 

@@ -17,9 +17,9 @@ export const findGuideParamsPrompt = `
     ${getFormattedSidebar()}
     Find the path of the guide in the sidebar and pass it as guideLink by adding https://docs.base.org to the getStepsList tool.
   
-    For example, if the user wants to create a sign and verify component, the guideLink should be https://docs.base.org/identity/smart-wallet/guides/signing-and-verifying-messages
+    For example, if the user wants to create a sign and verify component, the guideLink should be https://docs.base.org/base-account/guides/sign-and-verify-typed-data
   
-    You will find that in the sidebar list, the guide is under the "Smart Wallet" section.
+    You will find that in the sidebar list, the guide is under the "Base Account" section.
     `;
 
 export const testingPrompt = (code: string) => {

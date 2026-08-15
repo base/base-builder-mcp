@@ -1788,16 +1788,11 @@ export const sidebar: Sidebar = [
 
 export async function fetchAndUpdateSidebar() {
   try {
-    const response = await fetch('https://raw.githubusercontent.com/base/web/refs/heads/master/apps/base-docs/sidebar.ts');
-    if (!response.ok) {
-      throw new Error(`Failed to fetch sidebar: ${response.statusText}`);
-    }
-    sidebarContent = await response.text();
-    console.log('Successfully fetched and updated sidebar content');
-    console.log(sidebarContent);
+    // The upstream repository structure now lives under base/docs.
+    // Use fallback sidebarContent when remote sidebar asset is not available.
+    return;
   } catch (error) {
     console.error('Error fetching sidebar:', error);
-    // We'll keep using the fallback content if fetch fails
   }
 }
 
