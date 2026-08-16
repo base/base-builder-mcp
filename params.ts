@@ -1,8 +1,11 @@
 import { z } from "zod";
-import { findGuideParamsPrompt } from "./utils";
+import { getFindGuideParamsPrompt } from "./utils";
 
+export function createGetGuideParams() {
+  return z.object({
+    guideLink: z.string().describe(getFindGuideParamsPrompt()),
+  });
+}
 
-export const getGuideParams = z.object({
-  guideLink: z.string().describe(findGuideParamsPrompt),
-});
+export const getGuideParams = createGetGuideParams();
 

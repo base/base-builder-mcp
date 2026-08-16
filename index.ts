@@ -2,7 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import "dotenv/config";
 import { getGuide} from "./tools.js";
-import { getGuideParams } from "./params.js";
+import { createGetGuideParams } from "./params.js";
 import { fetchAndUpdateSidebar } from "./sidebar.js";
 
 // Initialize the server
@@ -13,6 +13,7 @@ const server = new McpServer({
 
 // Fetch sidebar before starting the server
 await fetchAndUpdateSidebar();
+const getGuideParams = createGetGuideParams();
 
 server.tool(
   "BuildOnBase",
