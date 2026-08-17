@@ -1793,8 +1793,7 @@ export async function fetchAndUpdateSidebar() {
       throw new Error(`Failed to fetch sidebar: ${response.statusText}`);
     }
     sidebarContent = await response.text();
-    console.log('Successfully fetched and updated sidebar content');
-    console.log(sidebarContent);
+    console.error('Successfully fetched and updated sidebar content');
   } catch (error) {
     console.error('Error fetching sidebar:', error);
     // We'll keep using the fallback content if fetch fails
