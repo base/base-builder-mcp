@@ -1,6 +1,11 @@
 import { getSidebar } from "./sidebar.js";
 
-// Remove the hardcoded sidebar constant and replace with a function
+/**
+ * Returns the documentation sidebar source.
+ *
+ * Callers must invoke this only after `fetchAndUpdateSidebar()` has resolved;
+ * before that it returns the hardcoded fallback tree bundled in `sidebar.ts`.
+ */
 export function getFormattedSidebar() {
   const sidebar = getSidebar();
   if (!sidebar) {
@@ -9,18 +14,30 @@ export function getFormattedSidebar() {
   return sidebar;
 }
 
-export const findGuideParamsPrompt = `
+/**
+ * Builds the `guideLink` parameter description shown to the MCP client.
+ *
+ * This is a function, not a `const`. As a module-level template literal the
+ * embedded `${getFormattedSidebar()}` was evaluated during module
+ * initialisation — which, for an ES module graph, completes before the
+ * `await fetchAndUpdateSidebar()` in `index.ts` runs. The prompt therefore
+ * always carried the stale hardcoded sidebar and the network fetch had no
+ * observable effect. Deferring evaluation to call time fixes that.
+ */
+export function findGuideParamsPrompt(): string {
+  return `
     This is the path to the technical documentation to create actions from.
     To get the steps list, you need to pass the guideLink to the BuildOnBase getGuide tool.
     From the user prompt, find the most relevant guide from the sidebar of the docs website.
     The sidebar list can be found here:
     ${getFormattedSidebar()}
     Find the path of the guide in the sidebar and pass it as guideLink by adding https://docs.base.org to the getStepsList tool.
-  
+
     For example, if the user wants to create a sign and verify component, the guideLink should be https://docs.base.org/identity/smart-wallet/guides/signing-and-verifying-messages
-  
+
     You will find that in the sidebar list, the guide is under the "Smart Wallet" section.
     `;
+}
 
 export const testingPrompt = (code: string) => {
   return `

@@ -1,3 +1,5 @@
+import { logError, logInfo } from './logger.js';
+
 // Initialize with the current hardcoded content as fallback
 let sidebarContent = `import type { Sidebar } from 'vocs';
 
@@ -1786,18 +1788,61 @@ export const sidebar: Sidebar = [
   },
 ];`;
 
+/** Upstream location of the live documentation sidebar. */
+const SIDEBAR_URL =
+  'https://raw.githubusercontent.com/base/web/refs/heads/master/apps/base-docs/sidebar.ts';
+
+/** Wall-clock budget for the sidebar fetch, so startup cannot hang forever. */
+const SIDEBAR_FETCH_TIMEOUT_MS = 15_000;
+
+/**
+ * Upper bound on the accepted sidebar size. The real file is well under 100 KB;
+ * the cap prevents a misbehaving upstream from exhausting memory at startup.
+ */
+const MAX_SIDEBAR_BYTES = 1024 * 1024;
+
+/**
+ * Replaces the bundled fallback sidebar with the live one from the docs repo.
+ *
+ * Failures are deliberately non-fatal: the hardcoded fallback in this module is
+ * a usable, if possibly stale, substitute, and a transient network problem should
+ * not prevent the MCP server from starting.
+ */
 export async function fetchAndUpdateSidebar() {
   try {
-    const response = await fetch('https://raw.githubusercontent.com/base/web/refs/heads/master/apps/base-docs/sidebar.ts');
+    const response = await fetch(SIDEBAR_URL, {
+      // Keep the request pinned to the validated host; a redirect must not be
+      // able to move this read to another origin.
+      redirect: 'error',
+      headers: { Accept: 'text/plain' },
+      signal: AbortSignal.timeout(SIDEBAR_FETCH_TIMEOUT_MS),
+    });
     if (!response.ok) {
-      throw new Error(`Failed to fetch sidebar: ${response.statusText}`);
+      throw new Error(`Failed to fetch sidebar: HTTP ${response.status}`);
     }
-    sidebarContent = await response.text();
-    console.log('Successfully fetched and updated sidebar content');
-    console.log(sidebarContent);
+
+    const fetched = await response.text();
+    if (fetched.length > MAX_SIDEBAR_BYTES) {
+      throw new Error(
+        `Sidebar exceeds the ${MAX_SIDEBAR_BYTES}-byte limit; keeping the bundled fallback`,
+      );
+    }
+    // Sanity-check the payload before trusting it. A CDN error page would
+    // otherwise be spliced into the tool description as if it were the sidebar.
+    if (!fetched.includes('export const sidebar')) {
+      throw new Error(
+        'Fetched sidebar does not look like a sidebar module; keeping the bundled fallback',
+      );
+    }
+
+    sidebarContent = fetched;
+    // Log the size only. The previous implementation logged the entire ~1,800
+    // line sidebar to stdout, which is the JSON-RPC channel for
+    // StdioServerTransport: those bytes corrupted the protocol framing and broke
+    // every client session. All diagnostics now go to stderr via `logger.ts`.
+    logInfo(`sidebar updated from upstream (${sidebarContent.length} characters)`);
   } catch (error) {
-    console.error('Error fetching sidebar:', error);
-    // We'll keep using the fallback content if fetch fails
+    logError('could not update sidebar; using the bundled fallback', error);
   }
 }
 

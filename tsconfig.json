@@ -1,8 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "ESNext",
-    "moduleResolution": "Node",
+    "lib": ["ES2022", "DOM"],
+    // `NodeNext` (rather than the legacy `Node` resolver) makes TypeScript apply
+    // Node's real ESM resolution rules to this `"type": "module"` package. Under
+    // the old setting, extensionless relative imports such as `from "./utils"`
+    // compiled cleanly but threw ERR_MODULE_NOT_FOUND at runtime, so the build
+    // could not catch that class of bug.
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "outDir": "./build",
     "rootDir": ".",
     "strict": true,
@@ -13,7 +19,6 @@
   "include": ["./**/*"],
   "exclude": ["node_modules", "build"],
   "ts-node": {
-    "esm": true,
-    "experimentalSpecifierResolution": "node"
+    "esm": true
   }
 }
